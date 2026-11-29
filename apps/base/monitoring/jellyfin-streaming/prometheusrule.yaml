@@ -14,7 +14,7 @@ spec:
     - name: jellyfin.device-access
       rules:
         - alert: JellyfinDeviceAccessBlocked
-          expr: max_over_time(probe_success{probe_group="device_access",device=~"xbox|androidtv|webos"}[45m]) == 0
+          expr: max_over_time(probe_success{probe_group="device_access",device=~"xbox|androidtv|webos"}[65m]) == 0
           for: 1m
           labels:
             severity: warning
@@ -33,7 +33,7 @@ spec:
               device fails, check the Cloudflare WAF custom rules / firewall events for its
               User-Agent; if all fail, check cloudflared and Jellyfin.
         - alert: JellyfinTvSecurityRuleMissing
-          expr: max_over_time(probe_success{device="desktop_blocked"}[45m]) == 0
+          expr: max_over_time(probe_success{device="desktop_blocked"}[65m]) == 0
           for: 1m
           labels:
             severity: critical
@@ -51,7 +51,7 @@ spec:
               for tv.* was disabled, deleted or edited. Compare the TV app probes, then check
               the WAF custom rules and recent CloudflareRuleChanged alerts.
         - alert: WatchAccessProtectionMissing
-          expr: max_over_time(probe_success{probe_group="device_access",device="watch_access"}[45m]) == 0
+          expr: max_over_time(probe_success{probe_group="device_access",device="watch_access"}[65m]) == 0
           for: 1m
           labels:
             severity: critical
