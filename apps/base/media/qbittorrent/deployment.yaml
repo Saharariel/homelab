@@ -40,11 +40,14 @@ spec:
             limits:
               memory: 512Mi
 
-      containers:
-        # Gluetun VPN container
+        # Gluetun VPN as a native sidecar: qBittorrent starts only after the
+        # tunnel is healthy. Started together, qBittorrent bootstrapped DHT
+        # before the tunnel existed, the kill-switch dropped it, and DHT stayed
+        # empty until the next restart (trackerless magnets never resolved).
         - name: gluetun
           image: qmcgaw/gluetun:v3.41.3
           imagePullPolicy: IfNotPresent
+          restartPolicy: Always
           securityContext:
             capabilities:
               add:
@@ -96,6 +99,12 @@ spec:
               mountPath: /gluetun
 
           # The health endpoint is loopback-only: probe inside this container.
+          startupProbe:
+            exec:
+              command: ["/gluetun-entrypoint", "healthcheck"]
+            periodSeconds: 2
+            timeoutSeconds: 5
+            failureThreshold: 90
           readinessProbe:
             exec:
               command: ["/gluetun-entrypoint", "healthcheck"]
@@ -111,6 +120,7 @@ spec:
               cpu: 100m
               memory: 256Mi
 
+      containers:
         # qBittorrent container
         - name: qbittorrent
           image: linuxserver/qbittorrent:5.3.0
