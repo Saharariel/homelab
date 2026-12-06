@@ -27,7 +27,7 @@ spec:
 
       containers:
         - name: server-hub
-          image: ghcr.io/saharariel/server-hub:main@sha256:500e4239623f9f88a0d2a5b4050acd40cb107dbbbd8fb7d6067d8939e46e90cf
+          image: ghcr.io/saharariel/server-hub:main@sha256:dbf3040b777fc6beaf1c5b95445cb0a8a0bf9b249422bcd6c8919ceafacd1960
           imagePullPolicy: Always
 
           securityContext:
