@@ -10,7 +10,7 @@ they arrive via ExternalSecrets.
 ## Layout
 
 - `clusters/production/` - the three Flux roots, applied in order  
-`controllers` -> `infra` -> `apps`. `controllers` and `apps` substitute `${BASE_DOMAIN}`, `${BASE_PATH}`, `${NFS_*}` from the `cluster-params` and `base-path` Secrets.  
+`controllers` -> `infra` -> `apps`. `apps` substitutes `${BASE_DOMAIN}` from the `cluster-params` Secret and `${BASE_PATH}` / `${NFS_SERVER}` from the `base-path` ConfigMap.
 
 - `{apps,controllers}/base/<group>/<app>/` holds the manifests; `{apps,controllers}/production/...` is a thin overlay that sets the namespace and points at the base.  
 To disable an app, comment out its overlay `resources` (see `apps/production/longhorn`).  
@@ -24,7 +24,7 @@ To disable an app, comment out its overlay `resources` (see `apps/production/lon
 - **Secrets**: an `ExternalSecret` against `ClusterSecretStore/aws-parameter-store` (AWS SSM).  
 A committed `kind: Secret` is either SOPS-encrypted (`clusters/production/.sops.yaml`) or annotated `homelab.dev/plaintext-reason`. perfer externalsecret over sops-encrypted.  
 
-- **App state**: config/DB lives on a static `local` PV + PVC named `<app>-config` at `/var/lib/appconfig/<app>`, node-pinned to `worker-node-1`, with a `Recreate` Deployment strategy. SQLite on NFS locks up, so config stays on local SSD. Media mounts the shared `media-data` PVC (proxmox zfs pool).  
+- **App state**: config/DB lives on a static `local` PV + PVC named `<app>-config` at `/var/lib/appconfig/<app>`, node-pinned to `worker-node-1`, with a `Recreate` Deployment strategy. SQLite on NFS locks up, so config stays on local SSD. Media mounts the shared `media-data` PVC (TrueNAS ZFS pool).
 
 - **Ingress**: Traefik `websecure`, host `<app>.homelab`, TLS from cert-manager `ca-issuer`.  
 Copy an existing app (e.g. `apps/base/media/prowlarr`).  

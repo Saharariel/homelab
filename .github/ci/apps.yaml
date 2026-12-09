@@ -15,4 +15,3 @@ spec:
       BASE_DOMAIN: example.invalid
       BASE_PATH: /ci/base
       NFS_SERVER: 192.0.2.10
-      NFS_ROOT: /ci/nfs
