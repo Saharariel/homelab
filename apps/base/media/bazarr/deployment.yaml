@@ -41,7 +41,8 @@ spec:
 
         volumeMounts:
         - name: media
-          mountPath: /data
+          mountPath: /data/media
+          subPath: media
         - name: config
           mountPath: /config
       volumes:

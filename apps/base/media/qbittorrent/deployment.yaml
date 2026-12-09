@@ -16,9 +16,6 @@ spec:
       labels:
         app: qbittorrent
     spec:
-      securityContext:
-        fsGroup: 911
-
       # Refresh provider metadata before starting the VPN; image data can age out.
       initContainers:
         - name: update-vpn-servers
