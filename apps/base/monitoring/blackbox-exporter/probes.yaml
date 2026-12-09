@@ -76,7 +76,8 @@ spec:
       # Critical non-Kubernetes infrastructure reachability.
       static:
         - 192.168.50.10:8006 # Proxmox API/UI
-        - 192.168.50.10:2049 # Proxmox NFS exports for PVs/media
+        - 192.168.50.11:2049 # TrueNAS NFS export for the media library
+        - 192.168.50.11:443  # TrueNAS UI/API
         - 192.168.50.20:53   # Pi-hole DNS TCP
         - 192.168.50.19:6443  # k3s API server
       labels:

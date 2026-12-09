@@ -197,14 +197,14 @@ prometheus:
     evaluationInterval: 30s
     nodeSelector:
       node-role.kubernetes.io/control-plane: "true"
-    # zfs_exporter runs as a systemd unit on the Proxmox desktop host (port 9134);
+    # zfs_exporter on the TrueNAS NAS (port 9134), which hosts the tank pool;
     # Server Hub reads these dataset metrics through its Prometheus adapter.
     additionalScrapeConfigs:
-      - job_name: zfs-proxmox
+      - job_name: zfs-nas
         static_configs:
-          - targets: ["192.168.50.10:9134"]
+          - targets: ["192.168.50.11:9134"]
             labels:
-              node: homelab
+              node: nas
       # node_exporter on the Proxmox host: host metrics plus textfile collectors for
       # SMART (smartmon), NVMe wear and guest/storage/scrub facts (homelab-pve-textfile).
       - job_name: proxmox-node
