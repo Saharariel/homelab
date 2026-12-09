@@ -1,7 +1,8 @@
 ---
-# Photo library on tank/photos (NFS export). Static NFS PV so immich can run on
-# any node (no hostPath, no node pinning). The Immich chart consumes it via
-# existingClaim. RWX so immich-server + machine-learning can both mount it.
+# Photo library on tank/photos (NFS export; recreate and export tank/photos on
+# TrueNAS before re-enabling Immich). Static NFS PV so immich can run on any
+# node. The Immich chart consumes it via existingClaim. RWX so immich-server
+# and machine-learning can both mount it.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -14,9 +15,12 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   mountOptions:
-    - nfsvers=4.1
+    - nfsvers=4.2
     - hard
     - noatime
+    - nconnect=4
+    - rsize=1048576
+    - wsize=1048576
   claimRef:
     namespace: utils
     name: immich-library

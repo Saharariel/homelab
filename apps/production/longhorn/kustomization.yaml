@@ -2,7 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: longhorn-system
 
-# Longhorn retired — all storage moved to static NFS PVs on tank/k3s-pvcs.
+# Longhorn retired — app state moved to local SSD PVs on worker-node-1;
+# shared media lives on a static NFS PV.
 # Base manifests kept for reference / possible re-enable.
 # resources:
 # - ../../base/longhorn/

@@ -14,38 +14,42 @@ spec:
       port: 5432
       targetPort: 5432
 ---
-# Postgres data lives on a static NFS PV (tank/k3s-pvcs/immich-postgres),
-# migrated off Longhorn via pg_dumpall. Regular volume (not volumeClaimTemplate)
-# so the data path is deterministic and survives a cluster rebuild.
+# Postgres data lives on a static local SSD PV on worker-node-1
+# (/var/lib/appconfig/immich-postgres). Databases stay on local SSD, never NFS.
+# Regular volume (not volumeClaimTemplate) so the data path is deterministic
+# and survives a cluster rebuild.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: immich-pgdata-nfs
+  name: immich-pgdata
 spec:
   capacity:
     storage: 10Gi
   accessModes: ["ReadWriteOnce"]
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
-  mountOptions:
-    - nfsvers=4.1
-    - hard
-    - noatime
-  nfs:
-    server: ${NFS_SERVER}
-    path: ${NFS_ROOT}/immich-postgres
+  local:
+    path: /var/lib/appconfig/immich-postgres
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - worker-node-1
   claimRef:
     namespace: utils
-    name: immich-pgdata-nfs
+    name: immich-pgdata
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-pgdata-nfs
+  name: immich-pgdata
 spec:
   accessModes: ["ReadWriteOnce"]
   storageClassName: ""
-  volumeName: immich-pgdata-nfs
+  volumeName: immich-pgdata
   resources:
     requests:
       storage: 10Gi
@@ -127,4 +131,4 @@ spec:
             sizeLimit: 512Mi
         - name: postgres-data
           persistentVolumeClaim:
-            claimName: immich-pgdata-nfs
+            claimName: immich-pgdata

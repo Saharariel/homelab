@@ -1,32 +1,36 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: n8n-data-nfs
+  name: n8n-data
 spec:
   capacity:
     storage: 1Gi
-  accessModes: ["ReadWriteMany"]
+  accessModes: ["ReadWriteOnce"]
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
-  mountOptions:
-    - nfsvers=4.1
-    - hard
-    - noatime
-  nfs:
-    server: ${NFS_SERVER}
-    path: ${NFS_ROOT}/n8n
+  # Local SSD on the worker (/var/lib/appconfig/n8n). SQLite stays off NFS.
+  local:
+    path: /var/lib/appconfig/n8n
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - worker-node-1
   claimRef:
     namespace: utils
-    name: n8n-data-nfs
+    name: n8n-data
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: n8n-data-nfs
+  name: n8n-data
 spec:
-  accessModes: ["ReadWriteMany"]
+  accessModes: ["ReadWriteOnce"]
   storageClassName: ""
-  volumeName: n8n-data-nfs
+  volumeName: n8n-data
   resources:
     requests:
       storage: 1Gi

@@ -63,7 +63,7 @@ spec:
 
     server:
       enabled: true
-      # Pin to the worker because the library hostPath PV lives on /tank there.
+      # Pin to worker-node-1 to keep heavy photo/video workloads off the laptop.
       defaultPodOptions:
         nodeSelector:
           kubernetes.io/hostname: worker-node-1
@@ -93,11 +93,8 @@ spec:
         nodeSelector:
           kubernetes.io/hostname: worker-node-1
       persistence:
-        # Persist downloaded ML models so they survive pod restarts.
-        # Re-downloadable model files: replicated for availability but excluded
-        # from the weekly S3 backup (longhorn-no-backup has no recurringJobSelector).
+        # Persist downloaded ML models on local-path so they survive pod restarts;
+        # models are re-downloadable, so no NAS backup is needed.
         cache:
           enabled: true
-          # Static NFS PV (tank/k3s-pvcs/immich-machine-learning); models are
-          # re-downloadable, so this is just a regenerable cache on NFS.
-          existingClaim: immich-ml-cache-nfs
+          existingClaim: immich-ml-cache

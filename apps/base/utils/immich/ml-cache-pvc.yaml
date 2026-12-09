@@ -1,32 +1,11 @@
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: immich-ml-cache-nfs
-spec:
-  capacity:
-    storage: 10Gi
-  accessModes: ["ReadWriteMany"]
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: ""
-  mountOptions:
-    - nfsvers=4.1
-    - hard
-    - noatime
-  nfs:
-    server: ${NFS_SERVER}
-    path: ${NFS_ROOT}/immich-machine-learning
-  claimRef:
-    namespace: utils
-    name: immich-ml-cache-nfs
----
+# Regenerable ML model cache stored on node-local disk (local-path).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-ml-cache-nfs
+  name: immich-ml-cache
 spec:
-  accessModes: ["ReadWriteMany"]
-  storageClassName: ""
-  volumeName: immich-ml-cache-nfs
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
   resources:
     requests:
       storage: 10Gi

@@ -7,6 +7,8 @@ metadata:
   name: n8n
 spec:
   replicas: 1
+  strategy:
+    type: Recreate # single SQLite writer on local SSD — never run two pods at once
   selector:
     matchLabels:
       app: n8n
@@ -61,4 +63,4 @@ spec:
       volumes:
       - name: n8n-data
         persistentVolumeClaim:
-          claimName: n8n-data-nfs
+          claimName: n8n-data
