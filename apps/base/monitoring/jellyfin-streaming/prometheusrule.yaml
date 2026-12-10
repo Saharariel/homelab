@@ -70,8 +70,10 @@ spec:
 
     - name: jellyfin.playback
       rules:
+        # reporting!="false": stalls whose client is still checking in (buffering).
+        # Also matches series without the label, so a stall is never unalerted.
         - alert: JellyfinStreamStalled
-          expr: serverhub_jellyfin_stream_stalled_seconds > 60
+          expr: serverhub_jellyfin_stream_stalled_seconds{reporting!="false"} > 60
           for: 1m
           labels:
             severity: warning
@@ -86,6 +88,38 @@ spec:
               up (see JellyfinTranscodeSlowerThanRealtime), the Cloudflare tunnel is resetting
               long video requests (cloudflared_tunnel_request_errors), or the client's own
               network.
+        # The client stopped checking in while frozen: the app closed or lost its
+        # own connection. Not paged (info); visible in Grafana and Server Hub.
+        - alert: JellyfinClientDisconnectedMidStream
+          expr: serverhub_jellyfin_stream_stalled_seconds{reporting="false"} > 60
+          for: 1m
+          labels:
+            severity: info
+            component: jellyfin
+          annotations:
+            summary: "{{ $labels.user }}'s {{ $labels.device }} stopped reporting mid-stream"
+            description: >-
+              {{ $labels.user }}'s {{ $labels.client }} on {{ $labels.device }} stopped
+              checking in {{ $value | humanizeDuration }} ago with playback frozen: the
+              app was closed or lost its own connection. Jellyfin ends the session
+              shortly. Server-side causes page through JellyfinStreamsStalledTogether,
+              the public/internal probes and the cloudflared alerts.
+        # Safety net: a server-side problem freezes every viewer at once, whether
+        # their apps keep reporting or drop off.
+        - alert: JellyfinStreamsStalledTogether
+          expr: count(serverhub_jellyfin_stream_stalled_seconds > 60) >= 2
+          for: 1m
+          labels:
+            severity: warning
+            component: jellyfin
+            hermes_triage: "true"
+          annotations:
+            summary: "{{ $value }} Jellyfin streams are frozen at the same time"
+            description: >-
+              {{ $value }} streams have been frozen for over a minute at the same time,
+              including viewers whose apps stopped reporting. Several viewers freezing
+              together points at the server side: Jellyfin, storage (NFS/tank), the
+              worker network or the Cloudflare tunnel, not one viewer's connection.
         - alert: JellyfinTranscodeSlowerThanRealtime
           expr: serverhub_jellyfin_stream_transcode_speed_ratio < 0.95
           for: 3m
