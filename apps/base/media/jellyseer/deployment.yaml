@@ -48,19 +48,12 @@ spec:
               memory: "512Mi"
 
           ports:
-            - containerPort: 9696
+            - containerPort: 5055
 
           volumeMounts:
-            - name: media
-              mountPath: /data/media
-              subPath: media
-              readOnly: true
             - name: config
               mountPath: /app/config
       volumes:
-        - name: media
-          persistentVolumeClaim:
-            claimName: media-data
         - name: config
           persistentVolumeClaim:
             claimName: jellyseer-config

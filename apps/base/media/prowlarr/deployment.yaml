@@ -42,8 +42,6 @@ spec:
           ports:
             - containerPort: 9696
           volumeMounts:
-            - name: media
-              mountPath: /data
             - name: config
               mountPath: /config
 
@@ -65,10 +63,6 @@ spec:
             - containerPort: 8191
 
       volumes:
-        - name: media
-          persistentVolumeClaim:
-            claimName: media-data
-
         - name: config
           persistentVolumeClaim:
             claimName: prowlarr-config
