@@ -78,32 +78,32 @@ spec:
           annotations:
             summary: "Certificate expires within 14 days: {{ $labels.namespace }}/{{ $labels.name }}"
             description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires within 14 days. Hermes should inspect Certificate/CertificateRequest/Order status and cert-manager logs."
-        - alert: HomelabProxmoxZFSScrapeDown
-          expr: up{job="zfs-proxmox"} == 0
+        - alert: HomelabNasZFSScrapeDown
+          expr: up{job="zfs-nas"} == 0
           for: 5m
           labels:
             severity: critical
-            component: proxmox-storage
+            component: nas-storage
             hermes_triage: "true"
           annotations:
-            summary: "Prometheus cannot scrape Proxmox ZFS exporter"
-            description: "The zfs-proxmox scrape target is down. Hermes should check 192.168.50.10 reachability, zfs_exporter systemd status, and ZFS pool health over SSH."
+            summary: "Prometheus cannot scrape the NAS ZFS exporter"
+            description: "The zfs-nas scrape target is down. Hermes should check 192.168.50.11 reachability, that zfs_exporter is running on the NAS, and pool health with `zpool status` over SSH."
         - alert: HomelabZFSUnhealthy
           expr: zfs_pool_health != 0
           for: 5m
           labels:
             severity: critical
-            component: proxmox-storage
+            component: nas-storage
             hermes_triage: "true"
           annotations:
             summary: "ZFS pool is unhealthy: {{ $labels.pool }}"
-            description: "ZFS exporter reports pool {{ $labels.pool }} is not healthy. Hermes should run zpool status on Proxmox and check disk SMART health before suggesting remediation."
+            description: "ZFS exporter reports pool {{ $labels.pool }} is not healthy. Hermes should run zpool status on the NAS (192.168.50.11) and check disk SMART health before suggesting remediation."
         - alert: HomelabZFSHighUsage
           expr: 100 * zfs_dataset_used_bytes / (zfs_dataset_used_bytes + zfs_dataset_available_bytes) > 85
           for: 30m
           labels:
             severity: warning
-            component: proxmox-storage
+            component: nas-storage
             hermes_triage: "true"
           annotations:
             summary: "ZFS dataset usage is high: {{ $labels.name }}"

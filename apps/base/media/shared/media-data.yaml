@@ -9,9 +9,12 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   mountOptions:
-    - nfsvers=4.1
+    - nfsvers=4.2
     - hard
     - noatime
+    - nconnect=4
+    - rsize=1048576
+    - wsize=1048576
   nfs:
     server: ${NFS_SERVER}
     path: ${BASE_PATH}/data
