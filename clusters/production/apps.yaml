@@ -7,8 +7,8 @@ spec:
   interval: 10m0s
   dependsOn:
     - name: controllers
-    # apps substitutes ${BASE_PATH}/${NFS_SERVER}/${NFS_ROOT} from the
-    # infra-managed base-path Secret, so it must reconcile after infra.
+    # apps substitutes ${BASE_PATH}/${NFS_SERVER} from the
+    # infra-managed base-path ConfigMap, so it must reconcile after infra.
     - name: infra
   path: ./apps/production
   prune: true
@@ -23,5 +23,5 @@ spec:
     substituteFrom:
       - kind: Secret
         name: cluster-params
-      - kind: Secret
+      - kind: ConfigMap
         name: base-path
