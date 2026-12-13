@@ -1,8 +1,4 @@
 ---
-# Tailscale Kubernetes Operator: manages the in-cluster /32 subnet router
-# (Connector) and exposes the Kubernetes API server proxy with RBAC
-# impersonation. OAuth credentials are NOT inlined here; they arrive via
-# ExternalSecret/operator-oauth in infrastructure/production/tailscale/.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -13,7 +9,6 @@ spec:
   chart:
     spec:
       chart: tailscale-operator
-      # Exact pin so every operator/CRD update lands as a reviewed platform PR.
       version: "1.106.5"
       sourceRef:
         kind: HelmRepository
@@ -27,8 +22,6 @@ spec:
       retries: 3
   values:
     installCRDs: true
-    # Leaving oauth unset tells the chart to mount the pre-existing
-    # Secret/operator-oauth (managed by ExternalSecrets from AWS SSM).
     operatorConfig:
       hostname: tailscale-operator
       defaultTags:
@@ -43,7 +36,5 @@ spec:
       defaultTags: "tag:k8s-router"
       firewallMode: auto
     apiServerProxyConfig:
-      # In-process API server proxy in auth/impersonation mode (string values
-      # required by chart schema). Grants map admin laptops to homelab-admins.
       mode: "true"
       allowImpersonation: "true"

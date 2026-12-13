@@ -1,7 +1,4 @@
 ---
-# Dedicated RBAC binding for Tailscale API server proxy impersonation.
-# Tailnet Grants map admin workstations to group "homelab-admins" rather than
-# system:masters directly, keeping Kubernetes audit trails explicit.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:

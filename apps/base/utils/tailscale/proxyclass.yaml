@@ -1,7 +1,4 @@
 ---
-# Resource bounds and Prometheus scraping for Tailscale Connector proxy pods.
-# Kept lean for the RAM-constrained worker while giving kube-prometheus-stack
-# visibility into subnet-router health.
 apiVersion: tailscale.com/v1alpha1
 kind: ProxyClass
 metadata:
