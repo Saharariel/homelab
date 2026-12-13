@@ -11,39 +11,9 @@ Originally, I ran everything with Docker and Docker Compose. But as my setup gre
 Admittedly, this is overkill for a homelab - but that's kind of the point. This project is my playground for learning Kubernetes through hands-on experience, while also powering the self-hosted services I use every day.
 
 ## Cluster Architecture
-
-```mermaid
-flowchart TB
-  subgraph Access["Remote Access"]
-    Public["Public Users / TVs"] --> CF["Cloudflare Tunnel (cloudflared)"]
-    Private["Phone & Laptop"] --> TS["Tailscale Mesh (Split DNS + /32 Grants)"]
-  end
-
-  subgraph Cluster["Kubernetes Cluster (K3s + Cilium + Traefik + Flux)"]
-    subgraph Laptop["Dell Laptop"]
-      CP["K3s Control Plane\nMonitoring & Tailscale Operator"]
-    end
-
-    subgraph Proxmox["Proxmox VE Host (2.5GbE)"]
-      Worker["K3s Worker VM\nApps + Local NVMe SSD + Intel iGPU\nTailscale /32 Subnet Router"]
-      PiHole["Pi-hole LXC\nLocal DNS (*.homelab)"]
-    end
-  end
-
-  subgraph NAS["TrueNAS SCALE NAS (UGREEN DXP4800 Plus, 2.5GbE)"]
-    ZFS["2x12 TB ZFS Mirror (tank)\nMedia + Backups + Snapshots"]
-    TSNAS["Tailscale App\nHA Break-Glass /32 Router"]
-  end
-
-  CF --> Worker
-  TS -->|"kubectl API Proxy"| CP
-  TS -->|"Primary /32 Routes"| Worker
-  TS -.->|"HA Failover (~15s)"| TSNAS
-  TSNAS -.-> Proxmox
-  Worker -->|"NFSv4.2 (Media)"| ZFS
-  Proxmox -->|"Nightly vzdump"| ZFS
-  CP <--> Worker
-```
+<p align="center">
+  <img src="./docs/architecture.png" width="850" alt="Homelab Architecture">
+</p>
 
 
 ## Core Apps & Tools
