@@ -3,7 +3,7 @@ lockfile = true
 
 [tools]
 k9s = "latest"
-kubectl = "1.36.7"
+kubectl = "1.36.8"
 helm = "4.3.3"
 flux2 = "2.10.2"
 kubeconform = "0.8.0"
@@ -53,7 +53,7 @@ run = "shellcheck -e SC1091,SC2016 scripts/*.sh .githooks/*"
 # renovate: datasource=npm depName=renovate
 [tasks."lint:renovate"]
 description = "validate renovate.json"
-run = "npx --yes --package renovate@45.20.7 renovate-config-validator --strict"
+run = "npx --yes --package renovate@45.28.0 renovate-config-validator --strict"
 
 [tasks.lint]
 description = "every lint"
