@@ -276,6 +276,15 @@ Everything needed to run my cluster & deploy my applications
     </tr>
     <tr>
     <td>
+        <img width="34" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tailscale.svg" style="padding-top:6px;">
+        </td>
+        <td>
+        <a href="https://tailscale.com/">Tailscale</a>
+    </td>
+    <td>Private remote-access VPN (Kubernetes Operator /32 subnet router, API server proxy, and HA failover on TrueNAS)</td>
+    </tr>
+    <tr>
+    <td>
         <img width="34" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg" style="padding-top:6px;">
         </td>
         <td>
@@ -301,6 +310,15 @@ Everything needed to run my cluster & deploy my applications
     </td>
     <td>Open-source Hypervisor</td>
     </tr>
+    <tr>
+    <td>
+        <img width="34" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/truenas-scale.svg" style="padding-top:6px;">
+        </td>
+        <td>
+        <a href="https://www.truenas.com/truenas-scale/">TrueNAS SCALE</a>
+    </td>
+    <td>Dedicated ZFS storage server (NFSv4.2 shares, snapshots, backups, and break-glass Tailscale subnet router)</td>
+    </tr>
 </table>
 
 ## Infrastructure Specs
@@ -316,11 +334,22 @@ Everything needed to run my cluster & deploy my applications
 
 ### Worker Node
 
-- **CPU:** Intel Core i7-8700  
+- **CPU:** Intel Core i7-8700
 - **Memory:** 16 GB DDR4 RAM
-- **Storage:** 2x12 TB HDD ZFS mirror pool
+- **Storage:** Local NVMe SSD (app configs & databases)
+- **Network:** 2.5GbE
 - **Hypervisor:** Proxmox VE
 - **OS:** Ubuntu Server (running in VM)
+
+### NAS
+
+**UGREEN DXP4800 Plus**
+
+- **CPU:** Intel Pentium Gold 8505
+- **Memory:** 8 GB DDR5 RAM
+- **Storage:** 2x12 TB HDD ZFS mirror (`tank`) + 128 GB NVMe boot SSD
+- **Network:** 2.5GbE (NFSv4.2 to K3s & Proxmox backups)
+- **OS:** TrueNAS SCALE (also runs the HA backup Tailscale subnet router)
 
 ## My Goals in this Project
 
@@ -328,5 +357,3 @@ Everything needed to run my cluster & deploy my applications
 - Ensure reproducibility and recoverability  
 - Improve DevOps skills using real-world tools and patterns  
 - Provide secure, performant, and resilient home services
-</content>
-</invoke>
