@@ -1,0 +1,21 @@
+---
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: homelab-router
+spec:
+  metrics:
+    enable: true
+    serviceMonitor:
+      enable: true
+      labels:
+        release: kube-prometheus-stack
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        resources:
+          requests:
+            cpu: 25m
+            memory: 64Mi
+          limits:
+            memory: 192Mi

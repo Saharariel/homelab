@@ -1,0 +1,17 @@
+---
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-subnet-router
+spec:
+  hostname: k8s-homelab-router
+  proxyClass: homelab-router
+  tags:
+    - "tag:k8s-router"
+  subnetRouter:
+    advertiseRoutes:
+      - "192.168.50.10/32" # Proxmox VE
+      - "192.168.50.11/32" # TrueNAS SCALE
+      - "192.168.50.18/32" # K3s worker / Traefik
+      - "192.168.50.19/32" # K3s control-plane / Traefik
+      - "192.168.50.20/32" # Pi-hole DNS
