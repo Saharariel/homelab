@@ -281,7 +281,7 @@ Everything needed to run my cluster & deploy my applications
         <td>
         <a href="https://tailscale.com/">Tailscale</a>
     </td>
-    <td>Private remote-access VPN (Kubernetes Operator /32 subnet router, API server proxy, and HA failover on TrueNAS)</td>
+    <td>Private remote-access VPN</td>
     </tr>
     <tr>
     <td>
@@ -317,7 +317,7 @@ Everything needed to run my cluster & deploy my applications
         <td>
         <a href="https://www.truenas.com/truenas-scale/">TrueNAS SCALE</a>
     </td>
-    <td>Dedicated ZFS storage server (NFSv4.2 shares, snapshots, backups, and break-glass Tailscale subnet router)</td>
+    <td>Dedicated ZFS storage server</td>
     </tr>
 </table>
 
@@ -347,9 +347,8 @@ Everything needed to run my cluster & deploy my applications
 
 - **CPU:** Intel Pentium Gold 8505
 - **Memory:** 8 GB DDR5 RAM
-- **Storage:** 2x12 TB HDD ZFS mirror (`tank`) + 128 GB NVMe boot SSD
-- **Network:** 2.5GbE (NFSv4.2 to K3s & Proxmox backups)
-- **OS:** TrueNAS SCALE (also runs the HA backup Tailscale subnet router)
+- **Storage:** 2x12 TB HDD ZFS mirror
+- **OS:** TrueNAS SCALE
 
 ## My Goals in this Project
 
