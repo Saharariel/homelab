@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tailscale
+  labels:
+    # Connector subnet-router pods require NET_ADMIN and /dev/net/tun.
+    # K3s does not enforce PSA by default, but Talos defaults to baseline;
+    # set privileged explicitly now so the future Talos cutover stays clean.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

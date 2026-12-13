@@ -1,0 +1,25 @@
+---
+# Least-privilege /32 subnet router (never advertises the full /24 LAN).
+# Pairs in active-passive HA (~15s failover) with the TrueNAS SCALE Tailscale
+# app advertising the exact same /32 routes on separate hardware.
+#
+# Migration checklist:
+# - Pi-hole -> TrueNAS: drop 192.168.50.20/32 (DNS moves to .11/32).
+# - Talos + MetalLB: replace .18/32 & .19/32 with <metallb-traefik-vip>/32
+#   and <talos-cp-1-ip>/32.
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: homelab-subnet-router
+spec:
+  hostname: k8s-homelab-router
+  proxyClass: homelab-router
+  tags:
+    - "tag:k8s-router"
+  subnetRouter:
+    advertiseRoutes:
+      - "192.168.50.10/32" # Proxmox VE (Web UI :8006, SSH :22)
+      - "192.168.50.11/32" # TrueNAS SCALE (Web UI :443, SSH :22)
+      - "192.168.50.18/32" # K3s worker / Traefik ServiceLB 1 (:443, :80, :22)
+      - "192.168.50.19/32" # K3s control-plane / Traefik ServiceLB 2 (:443, :80, :22, :6443)
+      - "192.168.50.20/32" # Pi-hole DNS (:53, Web UI :443)
