@@ -67,7 +67,7 @@ spec:
             summary: "The Proxmox host rebooted"
             description: "The Proxmox host boot time changed in the last 30 minutes. The worker VM and Pi-hole restarted with it."
         - alert: ProxmoxMetricsStale
-          expr: time() - node_textfile_mtime_seconds{job="proxmox-node",file=~".*(homelab_pve|smartmon|nvme)[.]prom"} > 7200
+          expr: time() - node_textfile_mtime_seconds{job="proxmox-node",file=~".*(homelab_pve|nvme)[.]prom"} > 7200
           for: 15m
           labels:
             severity: warning
@@ -75,66 +75,66 @@ spec:
             hermes_triage: "true"
           annotations:
             summary: "Proxmox metrics file {{ $labels.file }} is stale"
-            description: "{{ $labels.file }} has not been refreshed for over 2 hours, so guest/storage or disk-health alerts may be silent. Check the matching systemd timer on Proxmox (homelab-pve-textfile, prometheus-node-exporter-smartmon or -nvme)."
+            description: "{{ $labels.file }} has not been refreshed for over 2 hours, so guest/storage or NVMe-health alerts may be silent. Check the matching systemd timer on Proxmox (homelab-pve-textfile or prometheus-node-exporter-nvme)."
     - name: disks.health
       rules:
         - alert: DiskSmartUnhealthy
-          expr: smartmon_device_smart_healthy == 0
+          expr: smartctl_device_smart_status == 0
           for: 5m
           labels:
             severity: critical
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Disk {{ $labels.disk }} on {{ $labels.instance }} fails its SMART health check"
+            summary: "Disk {{ $labels.device }} on {{ $labels.node }} fails its SMART health check"
             description: "The drive reports it is failing. If it is part of the tank mirror, the pool is one disk away from data loss. Order a replacement and verify backups now."
         - alert: DiskHasBadSectors
-          expr: (smartmon_reallocated_sector_ct_raw_value + on(disk, instance) smartmon_current_pending_sector_raw_value + on(disk, instance) smartmon_offline_uncorrectable_raw_value) > 0
+          expr: sum by (instance, node, device) (smartctl_device_attribute{attribute_value_type="raw",attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable"}) > 0
           for: 1h
           labels:
             severity: warning
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Disk {{ $labels.disk }} has {{ $value }} bad/pending sectors"
+            summary: "Disk {{ $labels.device }} has {{ $value }} bad/pending sectors"
             description: "Reallocated, pending or uncorrectable sectors are early signs of a failing drive. Watch whether the number grows; plan a replacement."
         - alert: DiskBadSectorsGrowing
-          expr: delta((smartmon_reallocated_sector_ct_raw_value + on(disk, instance) smartmon_current_pending_sector_raw_value)[24h:15m]) > 0
+          expr: delta((sum by (instance, node, device) (smartctl_device_attribute{attribute_value_type="raw",attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector"}))[24h:15m]) > 0
           labels:
             severity: critical
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Bad sectors on {{ $labels.disk }} increased in the last 24 hours"
+            summary: "Bad sectors on {{ $labels.device }} increased in the last 24 hours"
             description: "A growing bad-sector count usually means the drive is dying. Replace it soon; check the other mirror disk and backups."
         - alert: DiskCableErrors
-          expr: increase(smartmon_udma_crc_error_count_raw_value[1h]) > 0
+          expr: increase(smartctl_device_attribute{attribute_value_type="raw",attribute_name="UDMA_CRC_Error_Count"}[1h]) > 0
           labels:
             severity: warning
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Disk {{ $labels.disk }} is logging cable (CRC) errors"
+            summary: "Disk {{ $labels.device }} is logging cable (CRC) errors"
             description: "UDMA CRC errors increased. This is usually a loose or bad SATA cable, not the disk. Reseat or replace the cable."
         - alert: DiskTooHot
-          expr: smartmon_temperature_celsius_raw_value{type="sat"} > 55
+          expr: smartctl_device_temperature{temperature_type="current",device=~"sd.+"} > 55
           for: 30m
           labels:
             severity: warning
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Disk {{ $labels.disk }} is {{ $value }}°C"
+            summary: "Disk {{ $labels.device }} on {{ $labels.node }} is {{ $value }}°C"
             description: "Hard drives should stay under ~45°C; above 55°C for 30 minutes shortens their life, and both tank mirror disks share the same airflow. Check the case fans and drive-bay airflow."
         - alert: DiskCriticallyHot
-          expr: smartmon_temperature_celsius_raw_value{type="sat"} > 60
+          expr: smartctl_device_temperature{temperature_type="current",device=~"sd.+"} > 60
           for: 10m
           labels:
             severity: critical
             component: disks
             hermes_triage: "true"
           annotations:
-            summary: "Disk {{ $labels.disk }} is {{ $value }}°C"
+            summary: "Disk {{ $labels.device }} on {{ $labels.node }} is {{ $value }}°C"
             description: "Above 60°C the drive is near its rated limit. Improve airflow immediately; consider pausing heavy I/O (scrub) until it cools."
         - alert: NvmeWearHigh
           expr: nvme_percentage_used_ratio > 0.8
@@ -154,21 +154,3 @@ spec:
           annotations:
             summary: "NVMe {{ $labels.device }} reports a critical warning"
             description: "The NVMe controller raised a critical warning (spare exhausted, overheating or read-only). The worker VM disk is at risk; verify backups."
-        - alert: ZfsScrubOverdue
-          expr: time() - homelab_zfs_last_scrub_end_timestamp_seconds > 40 * 86400
-          labels:
-            severity: warning
-            component: disks
-            hermes_triage: "true"
-          annotations:
-            summary: "ZFS pool {{ $labels.pool }} has not been scrubbed for 40 days"
-            description: "Scrubs find silent corruption while the mirror can still repair it. Debian schedules one monthly; check `zpool status` and the zfsutils-linux cron."
-        - alert: ZfsScrubFoundErrors
-          expr: homelab_zfs_last_scrub_errors > 0
-          labels:
-            severity: critical
-            component: disks
-            hermes_triage: "true"
-          annotations:
-            summary: "The last ZFS scrub on {{ $labels.pool }} found {{ $value }} errors"
-            description: "Run `zpool status -v` to see affected files and devices; check SMART for the disks involved."

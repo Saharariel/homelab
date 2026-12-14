@@ -79,15 +79,15 @@ spec:
             summary: "Certificate expires within 14 days: {{ $labels.namespace }}/{{ $labels.name }}"
             description: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires within 14 days. Hermes should inspect Certificate/CertificateRequest/Order status and cert-manager logs."
         - alert: HomelabNasZFSScrapeDown
-          expr: up{job="zfs-nas"} == 0
+          expr: up{job=~"zfs-nas|smartctl-nas"} == 0
           for: 5m
           labels:
             severity: critical
             component: nas-storage
             hermes_triage: "true"
           annotations:
-            summary: "Prometheus cannot scrape the NAS ZFS exporter"
-            description: "The zfs-nas scrape target is down. Hermes should check 192.168.50.11 reachability, that zfs_exporter is running on the NAS, and pool health with `zpool status` over SSH."
+            summary: "Prometheus cannot scrape the NAS exporter {{ $labels.job }}"
+            description: "The {{ $labels.job }} scrape target is down, so NAS pool or disk alerts can't fire. Hermes should check 192.168.50.11 reachability, the TrueNAS custom app homelab-exporters (`midclt call app.query`), and pool health with `zpool status` over SSH."
         - alert: HomelabZFSUnhealthy
           expr: zfs_pool_health != 0
           for: 5m
