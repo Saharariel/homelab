@@ -13,7 +13,7 @@ spec:
         spec:
           containers:
             - name: renovate
-              image: renovate/renovate:45.30.1@sha256:59cfc2ce60010e84ff131e91ebf34f0fda9ceb208a9ef709cfc46dab8d0e80a0
+              image: renovate/renovate:45.32.2@sha256:4947fcc4524d19633a8ba8f83429e9afa174b15b572b316b819900b645e41e69
               args:
                 - Saharariel/homelab
 
