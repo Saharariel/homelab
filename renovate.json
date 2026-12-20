@@ -4,7 +4,8 @@
     "**/node_modules/**",
     "**/bower_components/**",
     "controllers/base/system-upgrade-controller/crd.yaml",
-    "controllers/base/system-upgrade-controller/system-upgrade-controller.yaml"
+    "controllers/base/system-upgrade-controller/system-upgrade-controller.yaml",
+    "apps/base/longhorn/**"
   ],
   "kubernetes": {
     "managerFilePatterns": [
