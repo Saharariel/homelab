@@ -31,7 +31,7 @@ spec:
           containers:
             - name: moneyman
               # Pinned by digest so a re-pushed tag can't swap the image.
-              image: ghcr.io/daniel-hauser/moneyman:v2026.12.10.1@sha256:d319769b4a2c26375852d75a93ac172d9a3927453643f73b08a29ce39c582a9b
+              image: ghcr.io/daniel-hauser/moneyman:v2026.12.21.1@sha256:c1b7ec0bb253f19ca94602f46f779f9184edbf5c966166c57eecacaa3e9823a3
               imagePullPolicy: IfNotPresent
 
               securityContext:
