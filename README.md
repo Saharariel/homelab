@@ -12,7 +12,7 @@ Admittedly, this is overkill for a homelab - but that's kind of the point. This 
 
 ## Cluster Architecture
 <p align="center">
-  <img src="./docs/storage_strecture.png" width="800" alt="Lab Architecture">
+  <img src="./docs/architecture.png" width="850" alt="Homelab Architecture">
 </p>
 
 
@@ -219,15 +219,6 @@ Everything needed to run my cluster & deploy my applications
         <a href="https://cert-manager.io/">cert-manager</a>
     </td>
     <td>Automated TLS certificate management</td>
-    </tr>
-    <tr>
-    <td>
-        <img width="34" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/longhorn.svg" style="padding-top:6px;">
-        </td>
-        <td>
-        <a href="https://longhorn.io/">Longhorn</a>
-    </td>
-    <td>Distributed Storage for Kubernetes</td>
     </tr>
     <tr>
     <td>
