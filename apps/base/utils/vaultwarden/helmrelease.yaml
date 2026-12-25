@@ -30,7 +30,7 @@ spec:
     image:
       registry: docker.io
       repository: vaultwarden/server
-      tag: "1.37.5"
+      tag: "1.38.0"
       pullPolicy: IfNotPresent
 
     signupsAllowed: false
