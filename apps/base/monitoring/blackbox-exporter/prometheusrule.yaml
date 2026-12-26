@@ -10,7 +10,13 @@ spec:
       rules:
         - alert: BlackboxProbeFailed
           # device_access probes have their own Jellyfin-specific alerts.
-          expr: probe_success{probe_group!~"public|device_access"} == 0
+          # Quiet while any node is cordoned (kured's Saturday reboot, manual
+          # maintenance) and for 5m after uncordon so pods can start again.
+          # A failure that outlasts that still pages after the usual 2m.
+          # HomelabNodeCordonedTooLong covers a node left cordoned.
+          expr: |
+            probe_success{probe_group!~"public|device_access"} == 0
+            unless on() (max(max_over_time(kube_node_spec_unschedulable[5m])) == 1)
           for: 2m
           labels:
             severity: critical
@@ -57,3 +63,16 @@ spec:
           annotations:
             summary: "Public endpoint persistently slow: {{ $labels.instance }}"
             description: "Public Cloudflare/Tunnel probe to {{ $labels.instance }} took over 10s for more than 30 minutes. Short spikes are intentionally ignored."
+    - name: node-maintenance.rules
+      rules:
+        - alert: HomelabNodeCordonedTooLong
+          # Probe alerts are muted while a node is cordoned, so a node left
+          # cordoned (stuck kured reboot, forgotten maintenance) must not hide them.
+          expr: max by (node) (kube_node_spec_unschedulable) == 1
+          for: 30m
+          labels:
+            severity: warning
+            hermes_triage: "true"
+          annotations:
+            summary: "Node {{ $labels.node }} cordoned for over 30 minutes"
+            description: "{{ $labels.node }} has been unschedulable for 30m. Endpoint-down alerts are muted while any node is cordoned; uncordon it or finish the maintenance."
