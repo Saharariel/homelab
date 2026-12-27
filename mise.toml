@@ -14,7 +14,7 @@ shellcheck = "0.12.0"
 
 [env]
 KUBERNETES_VERSION = "1.33.4"
-CRDS_CATALOG_REF = "6e41066928e40c53fca051e347546547ec96bb43"
+CRDS_CATALOG_REF = "949aa8790a8382b195262b7b0655f7c91989fb62"
 
 # Tasks always run from the config root, so paths here are repo-relative.
 
