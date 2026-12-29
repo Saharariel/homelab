@@ -19,7 +19,7 @@ spec:
       # Refresh provider metadata before starting the VPN; image data can age out.
       initContainers:
         - name: update-vpn-servers
-          image: qmcgaw/gluetun:v3.41.3
+          image: qmcgaw/gluetun:v3.41.4
           imagePullPolicy: IfNotPresent
           command: ["/gluetun-entrypoint"]
           args: ["update", "-enduser", "-providers", "nordvpn"]
@@ -42,7 +42,7 @@ spec:
         # before the tunnel existed, the kill-switch dropped it, and DHT stayed
         # empty until the next restart (trackerless magnets never resolved).
         - name: gluetun
-          image: qmcgaw/gluetun:v3.41.3
+          image: qmcgaw/gluetun:v3.41.4
           imagePullPolicy: IfNotPresent
           restartPolicy: Always
           securityContext:
